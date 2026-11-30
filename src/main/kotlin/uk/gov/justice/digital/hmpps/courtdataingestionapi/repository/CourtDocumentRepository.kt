@@ -135,6 +135,23 @@ interface CourtDocumentRepository : JpaRepository<CourtDocumentEntity, UUID> {
 
   @Query(
     value = """
+      SELECT *
+      FROM court_document
+      WHERE id > :afterId
+        AND metadata_version < :metadataVersion
+      ORDER BY id
+      LIMIT :limit
+    """,
+    nativeQuery = true,
+  )
+  fun findUnmirroredMetadataAfter(
+    @Param("afterId") afterId: UUID,
+    @Param("metadataVersion") metadataVersion: Int,
+    @Param("limit") limit: Int,
+  ): List<CourtDocumentEntity>
+
+  @Query(
+    value = """
       SELECT DISTINCT master_defendant_id
       FROM court_document
       WHERE prisoner_number IS NULL
