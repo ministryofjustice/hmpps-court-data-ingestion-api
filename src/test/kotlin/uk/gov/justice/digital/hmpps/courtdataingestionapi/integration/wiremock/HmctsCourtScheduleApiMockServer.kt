@@ -43,7 +43,7 @@ class HmctsCourtScheduleApiMockServer : WireMockServer(WIREMOCK_PORT) {
 
   fun stubCourtSchedule(hearingType: String = "First hearing", caseReference: String = IntegrationTestBase.CASE_REFERENCE) {
     stubFor(
-      get(urlEqualTo("/case/${caseReference}/courtschedule"))
+      get(urlEqualTo("/case/$caseReference/courtschedule"))
         .willReturn(
           aResponse()
             .withHeader("Content-Type", "application/json")
