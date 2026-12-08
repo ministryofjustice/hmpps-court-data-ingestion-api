@@ -41,9 +41,9 @@ class HmctsCourtScheduleApiMockServer : WireMockServer(WIREMOCK_PORT) {
     private const val WIREMOCK_PORT = 8337
   }
 
-  fun stubCourtSchedule(hearingType: String = "First hearing") {
+  fun stubCourtSchedule(hearingType: String = "First hearing", caseReference: String = IntegrationTestBase.CASE_REFERENCE) {
     stubFor(
-      get(urlEqualTo("/case/${IntegrationTestBase.CASE_REFERENCE}/courtschedule"))
+      get(urlEqualTo("/case/${caseReference}/courtschedule"))
         .willReturn(
           aResponse()
             .withHeader("Content-Type", "application/json")
