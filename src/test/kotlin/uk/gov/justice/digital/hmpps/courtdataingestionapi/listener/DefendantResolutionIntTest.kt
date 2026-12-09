@@ -5,10 +5,12 @@ import com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.web.util.UriUtils
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.entity.MatchOutcome
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.integration.IntegrationTestBase
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.integration.wiremock.CorePersonApiExtension
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.integration.wiremock.HmctsCourtDefendantApiExtension
+import uk.gov.justice.digital.hmpps.courtdataingestionapi.integration.wiremock.HmctsCourtScheduleApiExtension
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.model.hmctsapi.DefendantDetails
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.repository.CourtCaseDefendantRepository
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.service.CourtCaseDefendantService
@@ -34,6 +36,7 @@ class DefendantResolutionIntTest : IntegrationTestBase() {
       listOf(DefendantDetails(defendantId, masterDefendantId, "Some One", dob)),
     )
     CorePersonApiExtension.corePersonApi.stubCommonPlatformCorePerson(defendantId, listOf("RES001"))
+    HmctsCourtScheduleApiExtension.hmctsCourtScheduleApi.stubCourtSchedule()
 
     sendSubscriptionNotificationWaitForRecordToBeCreated(masterDefendantId)
 
@@ -73,6 +76,28 @@ class DefendantResolutionIntTest : IntegrationTestBase() {
     HmctsCourtDefendantApiExtension.hmctsCourtDefendantApi.verify(
       0,
       getRequestedFor(urlPathMatching("/defendants/cases/.*")),
+    )
+  }
+
+  @Test
+  fun `ingests document using master id when defendants endpoint rejects case reference`() {
+    val masterDefendantId = UUID.randomUUID()
+    val testCaseReference = "$CASE_REFERENCE*"
+    val encodedCaseReference = UriUtils.encode(testCaseReference, Charsets.UTF_8)
+
+    CorePersonApiExtension.corePersonApi.stubCommonPlatformCorePerson(masterDefendantId, listOf("RES001"))
+    HmctsCourtScheduleApiExtension.hmctsCourtScheduleApi.stubCourtSchedule(caseReference = testCaseReference)
+
+    sendSubscriptionNotificationWaitForRecordToBeCreated(masterDefendantId, hmctsCases = listOf(HmctsCase(testCaseReference)))
+
+    val file = courtDocumentRepository.findFirstByMasterDefendantIdOrderByIngestionAtDesc(masterDefendantId)
+    assertThat(file).isNotNull
+    assertThat(file!!.prisonerNumber).isEqualTo("RES001")
+    assertThat(file.matchOutcome).isEqualTo(MatchOutcome.MATCHED_ON_MASTER_DEFENDANT_ID)
+
+    HmctsCourtDefendantApiExtension.hmctsCourtDefendantApi.verify(
+      0,
+      getRequestedFor(urlPathMatching("/defendants/cases/$encodedCaseReference")),
     )
   }
 }
