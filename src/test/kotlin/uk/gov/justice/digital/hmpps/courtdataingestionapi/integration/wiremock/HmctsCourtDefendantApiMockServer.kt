@@ -66,16 +66,6 @@ class HmctsCourtDefendantApiMockServer : WireMockServer(WIREMOCK_PORT) {
     )
   }
 
-  fun stubDefendantsBadRequestError(caseReference: String) {
-    stubFor(
-      get(urlPathEqualTo("/defendants/cases/$caseReference"))
-        .willReturn(
-          aResponse()
-            .withStatus(400),
-        ),
-    )
-  }
-
   private fun jsonResponse(body: String) = aResponse()
     .withHeader("Content-Type", "application/json")
     .withStatus(200)

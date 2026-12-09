@@ -4,11 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.util.UriUtils
 import software.amazon.awssdk.services.sns.model.MessageAttributeValue
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.client.HmctsCourtDefendantApiClient
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.config.FeatureToggles
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.entity.CourtDocumentEntity
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.entity.MatchOutcome
+import uk.gov.justice.digital.hmpps.courtdataingestionapi.model.hmctsapi.DefendantDetails
 import uk.gov.justice.digital.hmpps.courtdataingestionapi.repository.CourtDocumentRepository
 import uk.gov.justice.hmpps.sqs.HmppsQueueService
 import uk.gov.justice.hmpps.sqs.HmppsTopic
@@ -152,7 +154,7 @@ class DefendantMatchingService(
   }
 
   private fun createDefendantMatch(masterDefendantId: UUID, caseReference: String): UUID? {
-    val defendants = hmctsCourtDefendantApiClient.getDefendants(caseReference)
+    val defendants = getDefendants(caseReference)
     defendants.forEach {
       courtCaseDefendantService.upsert(it.defendantId, caseReference, it.masterDefendantId, it.name, it.dateOfBirth)
     }
@@ -195,6 +197,15 @@ class DefendantMatchingService(
     } catch (e: Exception) {
       log.error("Error publishing event", e)
     }
+  }
+
+  private fun getDefendants(caseReference: String): List<DefendantDetails> {
+    if (caseReference != UriUtils.encode(caseReference, Charsets.UTF_8)) {
+      log.warn("Case reference {} encoded contains invalid characters", caseReference)
+      return emptyList()
+    }
+
+    return hmctsCourtDefendantApiClient.getDefendants(caseReference)
   }
 
   companion object {
