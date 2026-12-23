@@ -1,5 +1,5 @@
 plugins {
-  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.5"
+  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.6"
   kotlin("plugin.spring") version "2.5.0"
   kotlin("plugin.jpa") version "2.5.0"
   id("au.com.dius.pact") version "4.7.7"
@@ -46,7 +46,7 @@ dependencies {
 
   // AWS
   implementation("software.amazon.awssdk:secretsmanager")
-  implementation("uk.gov.justice.service.hmpps:hmpps-sqs-spring-boot-starter:7.6.0")
+  implementation("uk.gov.justice.service.hmpps:hmpps-sqs-spring-boot-starter:7.7.0")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
 
   // Open API
@@ -61,7 +61,7 @@ dependencies {
   testImplementation("io.jsonwebtoken:jjwt-jackson:0.13.0")
   testImplementation("org.wiremock:wiremock-standalone:3.13.3")
   testImplementation("au.com.dius.pact.consumer:junit5:4.7.7")
-  testImplementation("org.awaitility:awaitility-kotlin:4.4.0")
+  testImplementation("org.awaitility:awaitility-kotlin:4.4.1")
   testImplementation("org.testcontainers:testcontainers:2.0.5")
   testImplementation("org.testcontainers:localstack:1.21.4")
   testImplementation("org.testcontainers:postgresql:1.21.4")
