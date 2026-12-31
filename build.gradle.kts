@@ -1,8 +1,8 @@
 plugins {
-  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.6"
+  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.2.0"
   kotlin("plugin.spring") version "2.5.0"
   kotlin("plugin.jpa") version "2.5.0"
-  id("au.com.dius.pact") version "4.7.7"
+  id("au.com.dius.pact") version "4.7.8"
 }
 
 configurations {
@@ -50,7 +50,7 @@ dependencies {
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
 
   // Open API
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
   // Spatial PDF text extraction for the court-register engine.
   implementation("org.apache.pdfbox:pdfbox:3.0.8")
   implementation("com.google.guava:guava:33.7.2-jre")
